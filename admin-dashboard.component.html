@@ -1,0 +1,229 @@
+<div class="admin-container">
+  <!-- Header -->
+  <div class="admin-header">
+    <h1>Admin Dashboard</h1>
+    <p>Manage users, remedies, and articles</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs-container">
+    <button
+      class="tab"
+      [class.active]="activeTab() === 'users'"
+      (click)="switchTab('users')"
+    >
+       Users
+    </button>
+    <button
+      class="tab"
+      [class.active]="activeTab() === 'remedies'"
+      (click)="switchTab('remedies')"
+    >
+       Remedies
+    </button>
+    <button
+      class="tab"
+      [class.active]="activeTab() === 'articles'"
+      (click)="switchTab('articles')"
+    >
+      Articles
+    </button>
+  </div>
+
+  <!-- Error State -->
+  @if (error()) {
+    <app-error
+      [title]="'Error Loading Data'"
+      [message]="error()!"
+      [retryLabel]="'Retry'"
+      (retryClick)="retryLoad()"
+    ></app-error>
+  }
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <app-loading [message]="'Loading...'" />
+  }
+
+  <!-- Users Tab -->
+  @if (activeTab() === 'users' && !isLoading()) {
+    <div class="content-section">
+      <div class="section-header">
+        <h2>Manage Users</h2>
+        <p class="user-count">Total Users: {{ users().length }}</p>
+      </div>
+
+      @if (users().length > 0) {
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of users(); track user.id) {
+                <tr>
+                  <td>{{ user.username }}</td>
+                  <td>{{ user.email }}</td>
+                  <td>
+                    <span [class]="'role-badge role-' + user.role">
+                      {{ user.role }}
+                    </span>
+                  </td>
+                  <td>{{ user.createdAt | date: 'short' }}</td>
+                  <td>
+                    <button
+                      class="btn-delete"
+                      (click)="deleteUser(user.id)"
+                      title="Delete user"
+                    >
+                      X
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="empty-state">No users found</p>
+      }
+    </div>
+  }
+
+  <!-- Remedies Tab -->
+  @if (activeTab() === 'remedies' && !isLoading()) {
+    <div class="content-section">
+      <div class="section-header">
+        <h2>Manage Remedies</h2>
+        <button class="btn-primary" (click)="showRemediForm.set(!showRemediForm())">
+          {{ showRemediForm() ? '✕ Cancel' : '+ Add Remedy' }}
+        </button>
+      </div>
+
+      @if (showRemediForm()) {
+        <form [formGroup]="remediForm" class="form-card">
+          <div class="form-group">
+            <label>Remedy Name</label>
+            <input formControlName="name" type="text" placeholder="e.g., Ginger" />
+          </div>
+          <div class="form-group">
+            <label>Benefits (comma-separated)</label>
+            <input
+              formControlName="benefits"
+              type="text"
+              placeholder="e.g., Anti-inflammatory, Improves digestion"
+            />
+          </div>
+          <div class="form-group">
+            <label>Dosage</label>
+            <input
+              formControlName="dosage"
+              type="text"
+              placeholder="e.g., 1-2g per day"
+            />
+          </div>
+          <div class="form-group">
+            <label>Tags (comma-separated)</label>
+            <input
+              formControlName="tags"
+              type="text"
+              placeholder="e.g., Natural, Pantry"
+            />
+          </div>
+          <button type="button" class="btn-success" (click)="saveRemedi()">
+            Save Remedy
+          </button>
+        </form>
+      }
+
+      @if (remedies().length > 0) {
+        <div class="grid-container">
+          @for (remedy of remedies(); track remedy.id) {
+            <div class="card-item">
+              <div class="card-title">{{ remedy.name }}</div>
+              <p class="card-text">{{ remedy.dosage }}</p>
+              <div class="tags-container">
+                @for (tag of remedy.tags; track tag) {
+                  <span class="tag">{{ tag }}</span>
+                }
+              </div>
+              <button
+                class="btn-delete"
+                (click)="deleteRemedi(remedy.id)"
+              >
+                Delete
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="empty-state">No remedies found</p>
+      }
+    </div>
+  }
+
+  <!-- Articles Tab -->
+  @if (activeTab() === 'articles' && !isLoading()) {
+    <div class="content-section">
+      <div class="section-header">
+        <h2>Manage Articles</h2>
+        <button class="btn-primary" (click)="showArticleForm.set(!showArticleForm())">
+          {{ showArticleForm() ? '✕ Cancel' : '+ Add Article' }}
+        </button>
+      </div>
+
+      @if (showArticleForm()) {
+        <form [formGroup]="articleForm" class="form-card">
+          <div class="form-group">
+            <label>Title</label>
+            <input formControlName="title" type="text" placeholder="Article title" />
+          </div>
+          <div class="form-group">
+            <label>Author</label>
+            <input formControlName="author" type="text" placeholder="Author name" />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <input formControlName="category" type="text" placeholder="e.g., Ayurveda" />
+          </div>
+          <div class="form-group">
+            <label>Content</label>
+            <textarea formControlName="content" placeholder="Article content"></textarea>
+          </div>
+          <button type="button" class="btn-success" (click)="saveArticle()">
+            Save Article
+          </button>
+        </form>
+      }
+
+      @if (articles().length > 0) {
+        <div class="articles-list">
+          @for (article of articles(); track article.id) {
+            <div class="article-card">
+              <div class="article-header">
+                <h3>{{ article.title }}</h3>
+                <span class="category-badge">{{ article.category }}</span>
+              </div>
+              <p class="article-author">By {{ article.author }}</p>
+              <p class="article-preview">{{ article.content | slice: 0:100 }}...</p>
+              <button
+                class="btn-delete"
+                (click)="deleteArticle(article.id)"
+              >
+                Delete
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="empty-state">No articles found</p>
+      }
+    </div>
+  }
+</div>
